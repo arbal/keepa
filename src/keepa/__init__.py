@@ -8,6 +8,7 @@ try:
 except PackageNotFoundError:
     __version__ = "unknown"
 
+from keepa.brief_params import brief_product_params
 from keepa.constants import DCODES, KEEPA_ST_ORDINAL, SCODES, csv_indices
 from keepa.keepa_async import AsyncKeepa
 from keepa.keepa_sync import Keepa
@@ -25,6 +26,7 @@ from keepa.utils import (
 
 __all__ = [
     "AsyncKeepa",
+    "brief_product_params",
     "DCODES",
     "Domain",
     "KEEPA_ST_ORDINAL",
