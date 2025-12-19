@@ -96,6 +96,7 @@ class AsyncKeepa:
     tokens_left: int
     status: Status
     _timeout: float
+    _session: aiohttp.ClientSession | None
 
     @classmethod
     async def create(cls, accesskey: str, timeout: float = 10.0) -> "AsyncKeepa":
@@ -104,10 +105,32 @@ class AsyncKeepa:
         self.accesskey = accesskey
         self.tokens_left = 0
         self._timeout = timeout
+        self._session = None
 
         # don't update the user status on init
         self.status = Status()
         return self
+
+    async def __aenter__(self):
+        """Async context manager entry."""
+        return self
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
+        """Async context manager exit."""
+        await self.close()
+
+    async def close(self):
+        """Close the underlying session."""
+        if self._session:
+            await self._session.close()
+            self._session = None
+
+    @property
+    def session(self) -> aiohttp.ClientSession:
+        """Return the ClientSession, creating it if necessary."""
+        if self._session is None or self._session.closed:
+            self._session = aiohttp.ClientSession()
+        return self._session
 
     @property
     def time_to_refill(self) -> float:
@@ -495,24 +518,23 @@ class AsyncKeepa:
         }
         payload.update(graph_kwargs)
 
-        async with aiohttp.ClientSession() as session:
-            async with session.get(
-                "https://api.keepa.com/graphimage",
-                params=payload,
-                timeout=self._timeout,
-            ) as resp:
-                first_chunk = True
-                filename = Path(filename)
-                with open(filename, "wb") as f:
-                    async for chunk in resp.content.iter_chunked(8192):
-                        if first_chunk:
-                            if not chunk.startswith(b"\x89PNG\r\n\x1a\n"):
-                                raise ValueError(
-                                    "Response from api.keepa.com/graphimage is not a valid "
-                                    "PNG image"
-                                )
-                            first_chunk = False
-                        f.write(chunk)
+        async with self.session.get(
+            "https://api.keepa.com/graphimage",
+            params=payload,
+            timeout=self._timeout,
+        ) as resp:
+            first_chunk = True
+            filename = Path(filename)
+            with open(filename, "wb") as f:
+                async for chunk in resp.content.iter_chunked(8192):
+                    if first_chunk:
+                        if not chunk.startswith(b"\x89PNG\r\n\x1a\n"):
+                            raise ValueError(
+                                "Response from api.keepa.com/graphimage is not a valid "
+                                "PNG image"
+                            )
+                        first_chunk = False
+                    f.write(chunk)
 
     async def _request(
         self,
@@ -524,43 +546,42 @@ class AsyncKeepa:
     ):
         """Documented in Keepa._request."""
         while True:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(
-                    f"https://api.keepa.com/{request_type}/?",
-                    params=payload,
-                    timeout=self._timeout,
-                ) as raw:
-                    status_code = str(raw.status)
+            async with self.session.get(
+                f"https://api.keepa.com/{request_type}/?",
+                params=payload,
+                timeout=self._timeout,
+            ) as raw:
+                status_code = str(raw.status)
 
-                    if not is_json:
+                if not is_json:
+                    return raw
+
+                try:
+                    response = await raw.json()
+                except Exception:
+                    raise RuntimeError(f"Invalid JSON from Keepa API (status {status_code})")
+
+                # user status is always returned
+                if "tokensLeft" in response:
+                    self.tokens_left = response["tokensLeft"]
+                    self.status.tokensLeft = self.tokens_left
+                    log.info("%d tokens remain", self.tokens_left)
+                for key in ["refillIn", "refillRate", "timestamp"]:
+                    if key in response:
+                        setattr(self.status, key, response[key])
+
+                if status_code == "200":
+                    if raw_response:
                         return raw
+                    return response
 
-                    try:
-                        response = await raw.json()
-                    except Exception:
-                        raise RuntimeError(f"Invalid JSON from Keepa API (status {status_code})")
+                if status_code == "429" and wait:
+                    tdelay = self.time_to_refill
+                    log.warning("Waiting %.0f seconds for additional tokens", tdelay)
+                    await asyncio.sleep(tdelay)
+                    continue
 
-                    # user status is always returned
-                    if "tokensLeft" in response:
-                        self.tokens_left = response["tokensLeft"]
-                        self.status.tokensLeft = self.tokens_left
-                        log.info("%d tokens remain", self.tokens_left)
-                    for key in ["refillIn", "refillRate", "timestamp"]:
-                        if key in response:
-                            setattr(self.status, key, response[key])
-
-                    if status_code == "200":
-                        if raw_response:
-                            return raw
-                        return response
-
-                    if status_code == "429" and wait:
-                        tdelay = self.time_to_refill
-                        log.warning("Waiting %.0f seconds for additional tokens", tdelay)
-                        time.sleep(tdelay)
-                        continue
-
-                    # otherwise, it's an error code
-                    if status_code in SCODES:
-                        raise RuntimeError(SCODES[status_code])
-                    raise RuntimeError(f"REQUEST_FAILED. Status code: {status_code}")
+                # otherwise, it's an error code
+                if status_code in SCODES:
+                    raise RuntimeError(SCODES[status_code])
+                raise RuntimeError(f"REQUEST_FAILED. Status code: {status_code}")

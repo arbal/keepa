@@ -28,8 +28,12 @@ if os.path.isfile(keyfile):
         WEAKTESTINGKEY = f.read()
 else:
     # from travis-ci or appveyor
-    TESTINGKEY = os.environ["KEEPAKEY"]
-    WEAKTESTINGKEY = os.environ["WEAKKEEPAKEY"]
+    TESTINGKEY = os.environ.get("KEEPAKEY")
+    WEAKTESTINGKEY = os.environ.get("WEAKKEEPAKEY")
+
+requires_key = pytest.mark.skipif(
+    not TESTINGKEY, reason="Requires KEEPAKEY environment variable"
+)
 
 # Dead Man's Hand (The Unorthodox Chronicles)
 # just need an active product with a buybox
@@ -95,6 +99,7 @@ async def api():
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_deals(api):
     deal_parms = {
         "page": 0,
@@ -108,6 +113,7 @@ async def test_deals(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_product_finder_categories(api):
     product_parms = {"categories_include": ["1055398"]}
     products = await api.product_finder(product_parms)
@@ -115,6 +121,7 @@ async def test_product_finder_categories(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_extra_params(api):
     # simply ensure that extra parameters are passed. Since this is a duplicate
     # parameter, it's expected to fail.
@@ -123,6 +130,7 @@ async def test_extra_params(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_product_finder_query(api):
     product_parms = {
         "author": "jim butcher",
@@ -160,12 +168,14 @@ async def test_product_finder_query(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_productquery_raw(api):
     with pytest.raises(ValueError):
         await api.query(PRODUCT_ASIN, history=False, raw=True)
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_productquery_nohistory(api):
     pre_update_tokens = api.tokens_left
     request = await api.query(PRODUCT_ASIN, history=False)
@@ -177,6 +187,7 @@ async def test_productquery_nohistory(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_not_an_asin(api):
     with pytest.raises(RuntimeError, match="invalid ASINs"):
         asins = ["XXXXXXXXXX"]
@@ -184,12 +195,14 @@ async def test_not_an_asin(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_isbn13(api):
     isbn13 = "9780786222728"
     await api.query(isbn13, product_code_is_asin=False, history=False)
 
 
 @pytest.mark.asyncio
+@requires_key
 @pytest.mark.xfail  # will fail if not run in a while due to timeout
 async def test_buybox(api):
     request = await api.query(PRODUCT_ASIN, history=True, buybox=True)
@@ -198,6 +211,7 @@ async def test_buybox(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_productquery_update(api):
     request = await api.query(PRODUCT_ASIN, update=0, stats=90, rating=True)
     product = request[0]
@@ -227,6 +241,7 @@ async def test_productquery_update(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 @pytest.mark.flaky(reruns=3)
 async def test_productquery_offers(api):
     request = await api.query(PRODUCT_ASIN, offers=20)
@@ -247,12 +262,14 @@ async def test_productquery_offers(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_productquery_offers_invalid(api):
     with pytest.raises(ValueError):
         await api.query(PRODUCT_ASIN, offers=2000)
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_productquery_offers_multiple(api):
     products = await api.query(PRODUCT_ASINS)
 
@@ -262,6 +279,7 @@ async def test_productquery_offers_multiple(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_domain(api):
     request = await api.query(PRODUCT_ASIN, history=False, domain="DE")
     product = request[0]
@@ -269,12 +287,14 @@ async def test_domain(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_invalid_domain(api):
     with pytest.raises(ValueError):
         await api.query(PRODUCT_ASIN, history=False, domain="XX")
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_bestsellers(api):
     categories = await api.search_for_categories("chairs")
     category = list(categories.items())[0][0]
@@ -284,6 +304,7 @@ async def test_bestsellers(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 @pytest.mark.xfail  # will fail if not run in a while due to timeout
 async def test_buybox_used(api):
     # history must be true to get used buybox
@@ -293,6 +314,7 @@ async def test_buybox_used(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_categories(api):
     categories = await api.search_for_categories("chairs")
     catids = list(categories.keys())
@@ -301,6 +323,7 @@ async def test_categories(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_categorylookup(api):
     categories = await api.category_lookup(0)
     for cat_id in categories:
@@ -308,12 +331,14 @@ async def test_categorylookup(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_invalid_category(api):
     with pytest.raises(Exception):
         await api.category_lookup(-1)
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_stock(api):
     request = await api.query(PRODUCT_ASIN, history=False, stock=True, offers=20)
 
@@ -332,6 +357,7 @@ async def test_stock(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_to_datetime_parm(api):
     request = await api.query(PRODUCT_ASIN, to_datetime=True)
     product = request[0]
@@ -345,6 +371,7 @@ async def test_to_datetime_parm(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_download_graph_image(api, tmp_path: Path) -> None:
     filename = tmp_path / "out.png"
     await api.download_graph_image(PRODUCT_ASIN, filename)
@@ -354,6 +381,7 @@ async def test_download_graph_image(api, tmp_path: Path) -> None:
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_plotting(api):
     request = await api.query(PRODUCT_ASIN, history=True)
     product = request[0]
@@ -361,6 +389,7 @@ async def test_plotting(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_empty(api):
     import matplotlib.pyplot as plt
 
@@ -371,6 +400,7 @@ async def test_empty(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_seller_query(api):
     seller_id = "A2L77EE7U53NWQ"
     seller_info = await api.seller_query(seller_id)
@@ -379,6 +409,7 @@ async def test_seller_query(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_seller_query_list(api):
     seller_id = ["A2L77EE7U53NWQ", "AMMEOJ0MXANX1"]
     seller_info = await api.seller_query(seller_id)
@@ -387,6 +418,7 @@ async def test_seller_query_list(api):
 
 
 @pytest.mark.asyncio
+@requires_key
 async def test_seller_query_long_list(api):
     seller_id = ["A2L77EE7U53NWQ"] * 200
     with pytest.raises(RuntimeError):
