@@ -78,20 +78,20 @@ import pydata_sphinx_theme  # noqa
 html_theme = "pydata_sphinx_theme"
 html_logo = "./_static/keepa-logo.png"
 
-html_context = {
-    "github_user": "akaszynski",
-    "github_repo": "keepa",
-    "github_version": "master",
-    "doc_path": "doc",
-}
+# html_context = {
+#     "github_user": "akaszynski",
+#     "github_repo": "keepa",
+#     "github_version": "master",
+#     "doc_path": "doc",
+# }
 html_show_sourcelink = False
 
 html_theme_options = {
     "show_prev_next": False,
-    "github_url": "https://github.com/akaszynski/keepa",
+    # "github_url": "https://github.com/akaszynski/keepa",
     "collapse_navigation": True,
     "navigation_with_keys": False,
-    "use_edit_page_button": True,
+    "use_edit_page_button": False,
     "logo": {
         "image_light": "keepa-logo.png",
         "image_dark": "keepa-logo.png",

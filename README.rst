@@ -1,22 +1,5 @@
-Python keepa Client Library
-===========================
-
-.. image:: https://img.shields.io/pypi/v/keepa.svg?logo=python&logoColor=white
-   :target: https://pypi.org/project/keepa/
-
-.. image:: https://github.com/akaszynski/keepa/actions/workflows/testing-and-deployment.yml/badge.svg
-    :target: https://github.com/akaszynski/keepa/actions/workflows/testing-and-deployment.yml
-
-.. image:: https://readthedocs.org/projects/keepaapi/badge/?version=latest
-    :target: https://keepaapi.readthedocs.io/en/latest/?badge=latest
-    :alt: Documentation Status
-
-.. image:: https://codecov.io/gh/akaszynski/keepa/branch/main/graph/badge.svg
-  :target: https://codecov.io/gh/akaszynski/keepa
-
-.. image:: https://app.codacy.com/project/badge/Grade/9452f99f297c4a6eac14e2d21189ab6f
-  :target: https://www.codacy.com/gh/akaszynski/keepa/dashboard?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=akaszynski/keepa&amp;utm_campaign=Badge_Grade
-
+Python keepa Client Library (Fork)
+==================================
 
 This Python library allows you to interface with the API at `Keepa
 <https://keepa.com/>`_ to query for Amazon product information and
@@ -24,9 +7,6 @@ history. It also contains a plotting module to allow for plotting of
 a product.
 
 Sign up for `Keepa Data Access <https://get.keepa.com/d7vrq>`_.
-
-Documentation can be found at `Keepa Documentation <https://keepaapi.readthedocs.io>`_.
-
 
 Requirements
 ------------
@@ -45,18 +25,11 @@ subscription from `Keepa API <https://keepa.com/#!api>`_.
 
 Installation
 ------------
-Module can be installed from `PyPi <https://pypi.org/project/keepa/>`_ with:
+To install this package, clone this repository and run:
 
 .. code::
 
-    pip install keepa
-
-
-Source code can also be downloaded from `GitHub
-<https://github.com/akaszynski/keepa>`_ and installed using::
-
-  cd keepa
-  pip install .
+    pip install .
 
 
 Brief Example
@@ -73,12 +46,12 @@ Brief Example
     # Plot result (requires matplotlib)
     keepa.plot_product(products[0])
 
-.. figure:: https://github.com/akaszynski/keepa/raw/main/docs/source/images/Product_Price_Plot.png
+.. figure:: docs/source/images/Product_Price_Plot.png
     :width: 500pt
 
     Product Price Plot
 
-.. figure:: https://github.com/akaszynski/keepa/raw/main/docs/source/images/Product_Offer_Plot.png
+.. figure:: docs/source/images/Product_Offer_Plot.png
     :width: 500pt
 
     Product Offers Plot
@@ -279,10 +252,8 @@ loads in product offers and converts the buy box data into a
 
 Contributing
 ------------
-Contribute to this repository by forking this repository and installing in
-development mode with::
+Contribute to this repository by installing in development mode with::
 
-  git clone https://github.com/<USERNAME>/keepa
   pip install -e .[test]
 
 You can then add your feature or commit your bug fix and then run your unit
@@ -296,7 +267,7 @@ Next, to ensure your code meets minimum code styling standards, run::
 
   pre-commit run --all-files
 
-Finally, `create a pull request`_ from your fork and I'll be sure to review it.
+Finally, create a pull request from your fork and I'll be sure to review it.
 
 
 Credits
@@ -310,6 +281,3 @@ License
 -------
 Apache License, please see license file. Work is credited to both Alex
 Kaszynski and Marius Johann.
-
-
-.. _create a pull request: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request
