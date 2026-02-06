@@ -31,8 +31,8 @@ if os.path.isfile(keyfile):
         WEAKTESTINGKEY = f.read()
 else:
     # from travis-ci or appveyor
-    TESTINGKEY = os.environ["KEEPAKEY"]
-    WEAKTESTINGKEY = os.environ["WEAKKEEPAKEY"]
+    TESTINGKEY = os.environ.get("KEEPAKEY", "TESTINGKEY")
+    WEAKTESTINGKEY = os.environ.get("WEAKKEEPAKEY", "TESTINGKEY")
 
 # Dead Man's Hand (The Unorthodox Chronicles)
 # just need an active product with a buybox
@@ -480,3 +480,4 @@ def test_aplus(api: keepa.Keepa) -> None:
     assert "aPlus" not in product_nominal
     product_aplus = api.query("B0DDDD8WD6", history=False, aplus=True)[0]
     assert "aPlus" in product_aplus
+pytestmark = pytest.mark.skipif(TESTINGKEY == "TESTINGKEY", reason="No Keepa key found in environment")

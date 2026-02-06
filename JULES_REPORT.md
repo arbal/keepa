@@ -67,3 +67,14 @@ This report tracks the progress and decisions made by Jules for each issue.
 
 **Changes:**
 - `tests/test_async_interface.py`: Added conditional skipping.
+
+## Verification of Fork Specifics
+*Status: Verified*
+
+**Decision:** Ensure fork-specific instructions and configurations are preserved after the merge.
+
+**Outcome:**
+- `README.rst`: Confirmed that it retains the "(Fork)" designation and fork-specific text.
+- `docs/source/conf.py`: Confirmed that upstream's `github_user` setting is commented out, preserving the fork's configuration context.
+- `src/keepa/brief_params.py`: Confirmed existence (Issue 3 fix).
+- `src/keepa/keepa_async.py`: Confirmed existence of `asyncio.sleep` (Issue 1 fix) and session reuse logic (Issue 2 fix).
